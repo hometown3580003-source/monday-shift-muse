@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>月曜班 シフト順</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4F0E8;
+  --ink:#23211D;
+  --paper:#FFFEFB;
+  --line:#D8D2C4;
+  --gold:#A8772E;
+  --red:#9B3B2E;
+  --blue:#2E4A5C;
+}
+html,body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Noto Sans JP',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+body{
+  max-width:520px;
+  margin:0 auto;
+  padding:0 0 60px;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(168,119,46,0.08), transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(62,92,69,0.06), transparent 45%),
+    var(--bg);
+}
+
+.top-band{height:12px;background:linear-gradient(90deg,var(--gold),var(--red),var(--blue));}
+.new-badge{display:inline-block;vertical-align:middle;margin-left:10px;background:var(--red);color:#fff;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:900;letter-spacing:.15em;padding:4px 10px 4px 12px;border-radius:20px;}
+.hero-ver{margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--gold);}
+.hero{padding:44px 28px 28px;text-align:center;position:relative;}
+.hero::after{content:'';position:absolute;bottom:0;left:28px;right:28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.hero-tag{font-size:11px;letter-spacing:.25em;color:var(--gold);font-weight:700;margin-bottom:14px;text-transform:uppercase;}
+.hero-title{font-family:'Shippori Mincho',serif;font-size:30px;font-weight:700;letter-spacing:.04em;line-height:1.4;}
+.hero-sub{margin-top:10px;font-size:12.5px;color:#7A7368;letter-spacing:.05em;}
+
+.loading{text-align:center;padding:40px;color:#A39C8C;font-size:13px;letter-spacing:.1em;}
+
+/* スポットライト */
+.spotlight{margin:24px 20px 8px;background:var(--ink);border-radius:18px;padding:26px 22px;color:#F4F0E8;position:relative;overflow:hidden;box-shadow:0 14px 30px -10px rgba(35,33,29,0.4);}
+.spotlight::before{content:'';position:absolute;top:-40%;right:-20%;width:220px;height:220px;background:radial-gradient(circle, rgba(168,119,46,0.35), transparent 70%);}
+.spotlight-label{font-size:10.5px;letter-spacing:.22em;color:#C9A267;font-weight:700;position:relative;}
+.spotlight-date{font-family:'Shippori Mincho',serif;font-size:19px;margin-top:6px;margin-bottom:18px;position:relative;}
+.spotlight-row{display:flex;gap:8px;position:relative;flex-wrap:wrap;}
+.spot-cell{flex:1;min-width:64px;text-align:center;padding:10px 4px;border-radius:10px;background:rgba(255,255,255,0.06);}
+.spot-cell.is-first{background:linear-gradient(160deg,#C9A267,#A8772E);box-shadow:0 8px 18px -6px rgba(168,119,46,0.6);}
+.spot-rank{font-size:9.5px;letter-spacing:.1em;opacity:.75;margin-bottom:4px;}
+.spot-cell.is-first .spot-rank{opacity:.85;color:#2A1D0C;}
+.spot-name{font-size:15px;font-weight:700;}
+.spot-cell.is-first .spot-name{color:#241A0A;}
+.spot-time{font-size:10px;opacity:.7;margin-top:3px;font-family:'Noto Sans JP',sans-serif;}
+.spot-cell.is-first .spot-time{color:#3a2a10;opacity:.8;}
+
+/* 設定パネル */
+.off-panel{margin:16px 20px 4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;}
+.off-panel-title{font-size:11px;letter-spacing:.15em;color:var(--gold);font-weight:700;margin-bottom:12px;}
+.mode-toggle{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  padding:11px 14px;margin-bottom:14px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--bg);font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;
+}
+.mode-toggle .state{font-size:11px;padding:3px 10px;border-radius:20px;background:#E5E0D3;color:#7A7368;}
+.mode-toggle.is-on{background:#EAF1F5;border-color:var(--blue);color:var(--blue);}
+.mode-toggle.is-on .state{background:var(--blue);color:#fff;}
+.manual-note{font-size:11.5px;line-height:1.7;color:#5B5648;background:#EAF1F5;border-radius:8px;padding:10px 12px;margin-bottom:12px;}
+.m-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.m-name{flex:1;font-size:14px;font-weight:700;padding:9px 10px;background:var(--bg);border-radius:8px;}
+.m-time{width:112px;padding:8px;border:1.5px solid var(--line);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-size:14px;background:#fff;}
+.m-del{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:16px;cursor:pointer;color:#8C8472;}
+.m-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.m-chip{padding:7px 12px;border-radius:20px;border:1.5px dashed var(--line);background:transparent;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:700;color:#7A7368;cursor:pointer;}
+.m-extra{display:flex;gap:6px;margin-top:8px;}
+.m-extra input{flex:1;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-size:13px;background:#fff;}
+.m-extra button{padding:9px 14px;border-radius:8px;border:none;background:var(--blue);color:#fff;font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.off-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.off-btn{flex:1;min-width:80px;padding:10px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;text-align:center;transition:all .15s;}
+.off-btn.is-off{background:#FFF0EE;border-color:var(--red);color:var(--red);}
+.off-btn .off-label{display:block;font-size:9.5px;font-weight:500;margin-top:2px;opacity:.6;}
+.off-btn.is-off .off-label{opacity:.8;}
+.apply-btn{display:block;width:100%;margin-top:14px;padding:11px;background:var(--ink);color:#F4F0E8;border:none;border-radius:10px;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.06em;transition:background .15s;}
+.apply-btn:hover{background:#444;}
+.apply-btn:disabled{background:#999;cursor:not-allowed;}
+
+.section-head{margin:28px 24px 14px;display:flex;align-items:center;gap:10px;}
+.section-head .label{font-size:13px;font-weight:700;letter-spacing:.08em;color:#5B5648;white-space:nowrap;}
+.section-head::after{content:'';flex:1;height:1px;background:var(--line);}
+
+.schedule{margin:0 20px;display:flex;flex-direction:column;gap:10px;}
+.week-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;}
+.week-card.is-current{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 22px -12px rgba(168,119,46,0.5);}
+.week-card.is-past{opacity:.5;}
+.wc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.wc-date{font-size:13px;font-weight:700;}
+.wc-date .month{font-size:10.5px;color:#A39C8C;font-weight:500;margin-right:2px;}
+.wc-badges{display:flex;gap:6px;}
+.wc-badge{font-size:9.5px;letter-spacing:.08em;font-weight:700;color:var(--gold);background:#FBF3E6;padding:3px 9px;border-radius:20px;}
+.wc-badge.manual{color:var(--blue);background:#EAF1F5;}
+.wc-grid{display:flex;gap:6px;flex-wrap:wrap;}
+.wc-slot{flex:1;min-width:58px;text-align:center;padding:9px 2px;border-radius:8px;background:#F7F4ED;position:relative;}
+.wc-slot.r1{background:linear-gradient(160deg,#EFD9AE,#DFC084);}
+.wc-slot-num{font-size:9px;color:#8C8472;margin-bottom:3px;letter-spacing:.05em;}
+.wc-slot.r1 .wc-slot-num{color:#6B5223;}
+.wc-slot-name{font-size:14px;font-weight:700;color:var(--ink);}
+.wc-slot-time{font-size:9.5px;color:#8C8472;margin-top:2px;}
+.off-mark{position:absolute;top:-5px;right:-5px;width:16px;height:16px;background:var(--red);color:#fff;border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+.footnote{margin:28px 20px 0;padding:18px;background:#FBF3E6;border-radius:12px;font-size:12px;line-height:1.9;color:#5B5648;}
+.footnote-title{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--gold);margin-bottom:8px;}
+.bottom-mark{text-align:center;margin-top:36px;font-size:10.5px;letter-spacing:.2em;color:#B0A996;}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#F4F0E8;padding:10px 22px;border-radius:30px;font-size:13px;font-weight:700;transition:transform .25s;z-index:999;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="top-band"></div>
+<div class="hero">
+  <div class="hero-tag">MONDAY TEAM ROTATION</div>
+  <div class="hero-title">月曜班<br>シフト順<span class="new-badge">NEW</span></div>
+  <div class="hero-sub">有賀・金丸　／　週替わりローテーション</div>
+  <div class="hero-ver">Ver.2（2026年12月〜2027年3月）</div>
+</div>
+
+<div id="main-content">
+  <div class="loading">読み込み中...</div>
+</div>
+
+<div class="footnote">
+  <div class="footnote-title">ルールについて</div>
+  2026年12月7日（月）を起点に、<b>有賀→金丸</b>の順で1番からスタート。翌週から2人が入れ替わります。<br>
+  <b>休み</b>を設定した週は、残った1名で担当し、翌週は休んだ人が最後尾（2番）に回ります。そのため、残った人が1番を2週続ける場合があります。<br>
+  <b>出勤順モード</b>をONにした週は、ローテーションを止めて出勤時間の早い順（来た順）で番号を決めます。翌週は、その週を飛ばして元のローテーションをそのまま再開します。<br>
+  週のカードをタップすると、その週の設定ができます。
+</div>
+<div class="bottom-mark">2026.12 – 2027.03</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzoLzc_VokNyf32QnognsLDJgNIyrKlpif3pdwaHQwO8zryBPxyiiT5lgHLjZohK8Xz9w/exec';
+const BASE_MEMBERS = ['有賀','金丸'];
+const WEEKS = [
+  '2026-12-07','2026-12-14','2026-12-21','2026-12-28',
+  '2027-01-04','2027-01-11','2027-01-18','2027-01-25',
+  '2027-02-01','2027-02-08','2027-02-15','2027-02-22',
+  '2027-03-01','2027-03-08','2027-03-15','2027-03-22','2027-03-29'
+];
+
+let offData = {};          // 休み： '2026-12-07' → ['有賀'] ／ 出勤順： '2026-12-07|manual' → ['有賀@09:00', ...]
+let currentWeekStr = '';
+let draft = null;          // 今週の出勤順モード編集中データ（null = OFF）
+let draftWeek = '';
+let selectedWeekStr = '';   // 設定パネルで選択中の週（空 = 今週）
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ===== GAS通信 =====
+function normKey(k){
+  if(/^\d{4}-\d{2}-\d{2}(\|manual)?$/.test(k)) return k;
+  const d = new Date(k);
+  if(!isNaN(d)) return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return k;
+}
+async function fetchOff(){
+  try{
+    const res = await fetch(GAS_URL);
+    const raw = await res.json();
+    offData = {};
+    Object.keys(raw).forEach(k => { offData[normKey(k)] = raw[k]; });
+  } catch(e){
+    offData = {};
+  }
+}
+async function post(week, list){
+  await fetch(GAS_URL, { method:'POST', body: JSON.stringify({ week, off: list }) });
+}
+
+// ===== 出勤順データ変換 =====
+function parseManual(arr){
+  return arr.map(s => {
+    const i = s.lastIndexOf('@');
+    return i < 0 ? {name:s, time:''} : {name:s.slice(0,i), time:s.slice(i+1)};
+  }).filter(e => e.name);
+}
+function serializeManual(entries){ return entries.map(e => e.name + '@' + (e.time || '')); }
+function sortManual(entries){
+  return entries.map((e,i) => ({...e, i})).sort((a,b) => {
+    if(a.time && b.time) return a.time.localeCompare(b.time) || a.i - b.i;
+    if(a.time) return -1;
+    if(b.time) return 1;
+    return a.i - b.i;
+  });
+}
+
+// ===== シフト計算 =====
+function computeAllWeeks(){
+  const results = [];
+  let currentOrder = [...BASE_MEMBERS];
+  let lastNormal1 = null;   // 直近の「通常週」の1番
+
+  for(const dateStr of WEEKS){
+    // 出勤順モードの週：ローテーションは動かさない
+    const manualArr = offData[dateStr + '|manual'];
+    if(manualArr && manualArr.length){
+      const sorted = sortManual(parseManual(manualArr));
+      results.push({ date: dateStr, manual: true, order: sorted.map(e=>e.name), times: sorted.map(e=>e.time), offList: [] });
+      continue;
+    }
+
+    const offList = offData[dateStr] || [];
+    const active = currentOrder.filter(m => !offList.includes(m));
+
+    let order = [...active];
+    results.push({ date: dateStr, manual: false, order, times: [], offList });
+    lastNormal1 = order[0] || lastNormal1;
+
+    const rotated = active.length > 0 ? [...active.slice(1), active[0]] : [...currentOrder];
+    const offMembers = currentOrder.filter(m => offList.includes(m));
+    currentOrder = [...rotated, ...offMembers];
+  }
+  return results;
+}
+
+// ===== 日付 =====
+function todayMonday(){
+  const t = new Date();
+  t.setHours(0,0,0,0);
+  const day = t.getDay();
+  t.setDate(t.getDate() + (day===0 ? -6 : 1-day));
+  return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+}
+function fmtDate(str){
+  const d = new Date(str+'T00:00:00');
+  return { m: d.getMonth()+1, day: d.getDate() };
+}
+
+// ===== 描画 =====
+function ensureDraft(){
+  if(draftWeek !== currentWeekStr){
+    draftWeek = currentWeekStr;
+    const m = offData[currentWeekStr + '|manual'];
+    draft = (m && m.length) ? parseManual(m) : null;
+  }
+}
+
+function render(){
+  const allWeeks = computeAllWeeks();
+  const todayMon = todayMonday();
+
+  let currentIdx = allWeeks.findIndex(w => w.date === todayMon);
+  if(currentIdx < 0){
+    currentIdx = allWeeks.findIndex(w => w.date >= todayMon);
+    if(currentIdx < 0) currentIdx = allWeeks.length - 1;
+  }
+  const currentWeek = allWeeks[currentIdx];
+  if(selectedWeekStr && !allWeeks.some(w => w.date === selectedWeekStr)) selectedWeekStr = '';
+  currentWeekStr = selectedWeekStr || currentWeek.date;
+  ensureDraft();
+  const settingWeek = allWeeks.find(w => w.date === currentWeekStr);
+
+  let html = '';
+
+  // スポットライト
+  const {m:cm, day:cd} = fmtDate(currentWeek.date);
+  const {m:sm, day:sd} = fmtDate(currentWeekStr);
+  let spotRow = '';
+  currentWeek.order.forEach((name, idx) => {
+    const t = currentWeek.manual && currentWeek.times[idx] ? `<div class="spot-time">${esc(currentWeek.times[idx])}〜</div>` : '';
+    spotRow += `<div class="spot-cell ${idx===0?'is-first':''}">
+      <div class="spot-rank">${idx+1}番</div>
+      <div class="spot-name">${esc(name)}</div>${t}
+    </div>`;
+  });
+  html += `<div class="spotlight">
+    <div class="spotlight-label">THIS WEEK${currentWeek.manual ? '　／　出勤順' : ''}</div>
+    <div class="spotlight-date">${cm}月${cd}日（月）週</div>
+    <div class="spotlight-row">${spotRow}</div>
+  </div>`;
+
+  // 設定パネル
+  const isManual = !!draft;
+  let panel = `<div class="off-panel">
+    <div class="off-panel-title">${currentWeekStr===currentWeek.date?'今週':'選択中'}の設定（${sm}月${sd}日週）</div>
+    <button class="mode-toggle ${isManual?'is-on':''}" onclick="toggleManual()">
+      <span>出勤時間順で決める</span><span class="state">${isManual?'ON':'OFF'}</span>
+    </button>`;
+
+  if(isManual){
+    panel += `<div class="manual-note">今週はローテーションを止めて、出勤時間の早い順に番号を決めます。翌週は元の順番のまま再開します。</div>`;
+    draft.forEach((e, i) => {
+      panel += `<div class="m-row">
+        <div class="m-name">${esc(e.name)}</div>
+        <input class="m-time" type="time" value="${esc(e.time)}" onchange="setTime(${i}, this.value)">
+        <button class="m-del" onclick="removeEntry(${i})">×</button>
+      </div>`;
+    });
+    const missing = BASE_MEMBERS.map((n,i)=>({n,i})).filter(x => !draft.some(e => e.name === x.n));
+    if(missing.length){
+      panel += `<div class="m-add">` + missing.map(x => `<button class="m-chip" onclick="addRegular(${x.i})">＋ ${esc(x.n)}</button>`).join('') + `</div>`;
+    }
+    panel += `<div class="m-extra"><input id="extra-name" type="text" placeholder="臨時の方の名前"><button onclick="addExtra()">追加</button></div>`;
+  } else {
+    const offList = offData[currentWeekStr] || [];
+    panel += `<div class="off-btns">` + BASE_MEMBERS.map(name => {
+      const isOff = offList.includes(name);
+      return `<button class="off-btn ${isOff?'is-off':''}" onclick="toggleOff('${name}')">${name}<span class="off-label">${isOff?'休み':'出勤'}</span></button>`;
+    }).join('') + `</div>`;
+  }
+  panel += `<button class="apply-btn" id="apply-btn" onclick="applyAll()">この設定で全員に反映する</button></div>`;
+  html += panel;
+
+  // スケジュール一覧
+  html += `<div class="section-head"><span class="label">スケジュール一覧</span></div><div class="schedule">`;
+  allWeeks.forEach(w => {
+    const {m, day} = fmtDate(w.date);
+    const isCurrent = w.date === currentWeek.date;
+    const isSelected = w.date === currentWeekStr;
+    const isPast = w.date < todayMon;
+    let slots = '';
+    w.order.forEach((name, i) => {
+      slots += `<div class="wc-slot ${i===0?'r1':''}">
+        <div class="wc-slot-num">${i+1}番</div>
+        <div class="wc-slot-name">${esc(name)}</div>
+        ${w.manual && w.times[i] ? `<div class="wc-slot-time">${esc(w.times[i])}〜</div>` : ''}
+        ${w.offList.includes(name)?'<div class="off-mark">休</div>':''}
+      </div>`;
+    });
+    html += `<div class="week-card ${isCurrent?'is-current':''} ${isPast?'is-past':''}" style="cursor:pointer" onclick="selectWeek('${w.date}')">
+      <div class="wc-top">
+        <div class="wc-date"><span class="month">${m}月</span>${day}日（月）</div>
+        <div class="wc-badges">
+          ${w.manual?'<div class="wc-badge manual">出勤順</div>':''}
+          ${isCurrent?'<div class="wc-badge">今週</div>':''}${isSelected&&!isCurrent?'<div class="wc-badge manual">選択中</div>':''}
+        </div>
+      </div>
+      <div class="wc-grid">${slots}</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// ===== 操作 =====
+function selectWeek(d){ selectedWeekStr = d; draftWeek=''; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleOff(name){
+  if(!offData[currentWeekStr]) offData[currentWeekStr] = [];
+  const idx = offData[currentWeekStr].indexOf(name);
+  if(idx >= 0) offData[currentWeekStr].splice(idx,1);
+  else offData[currentWeekStr].push(name);
+  render();
+}
+function toggleManual(){
+  draft = draft ? null : BASE_MEMBERS.map(n => ({name:n, time:''}));
+  render();
+}
+function setTime(i, v){ if(draft && draft[i]) draft[i].time = v; }
+function removeEntry(i){ draft.splice(i,1); render(); }
+function addRegular(i){ draft.push({name:BASE_MEMBERS[i], time:''}); render(); }
+function addExtra(){
+  const input = document.getElementById('extra-name');
+  const name = (input.value || '').trim().replace(/[,@]/g,'');
+  if(!name) return;
+  if(draft.some(e => e.name === name)){ showToast('すでに追加されています'); return; }
+  draft.push({name, time:''});
+  render();
+}
+
+async function applyAll(){
+  const btn = document.getElementById('apply-btn');
+  if(btn){ btn.disabled = true; btn.textContent = '保存中...'; }
+  try{
+    const manualList = (draft && draft.length) ? serializeManual(draft) : [];
+    await post(currentWeekStr + '|manual', manualList);
+    offData[currentWeekStr + '|manual'] = manualList;
+    await post(currentWeekStr, offData[currentWeekStr] || []);
+    showToast('更新しました ✓');
+  } catch(e){
+    showToast('通信エラー。再度お試しください');
+  }
+  render();
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ===== 起動 =====
+(async()=>{
+  await fetchOff();
+  render();
+})();
+</script>
+</body>
+</html>
